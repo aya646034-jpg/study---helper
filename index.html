@@ -4,102 +4,165 @@
 <meta charset="UTF-8">
 <title>مساعد الدراسة الذكي</title>
 <style>
-body{font-family:Tahoma,Arial;background:#f4f7fb;margin:0;padding:20px;text-align:center;transition:.3s}
-.container{max-width:600px;margin:auto;background:#fff;padding:25px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
-h1{color:#1e40af}
-input,button{padding:10px;margin:8px 4px;border-radius:6px;border:1px solid #ccc;font-size:15px}
-button{background:#1e40af;color:#fff;border:none;cursor:pointer}
-#result{margin-top:20px;text-align:right;background:#eef2ff;padding:15px;border-radius:8px;display:none;line-height:2}
-.weak{color:#b91c1c;font-weight:bold}
-.good{color:#15803d;font-weight:bold}
-.done{text-decoration:line-through;color:gray}
-.bar{height:14px;background:#ddd;border-radius:10px;overflow:hidden;margin:5px 0}
-.fill{height:100%;border-radius:10px}
-#quote{color:#7c3aed;font-weight:bold;font-size:17px}
-#timer{font-size:38px;font-weight:bold;color:#1e40af;margin:10px}
+:root{--main:#1e40af}
+body{font-family:Tahoma,Arial;background:#f4f7fb;margin:0;padding:15px;text-align:center;transition:.3s}
+.container{max-width:650px;margin:auto;background:#fff;padding:22px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+h1{color:var(--main);margin:5px}
+input,select,button{padding:10px;margin:6px 3px;border-radius:7px;border:1px solid #ccc;font-size:15px}
+button{background:var(--main);color:#fff;border:none;cursor:pointer}
+.box{margin-top:16px;text-align:right;background:#eef2ff;padding:14px;border-radius:9px;line-height:1.9}
+.weak{color:#b91c1c;font-weight:bold}.good{color:#15803d;font-weight:bold}
+.danger{background:#fee2e2;border:2px solid #dc2626;border-radius:8px;padding:6px}
+.bar{height:14px;background:#ddd;border-radius:10px;overflow:hidden}
+.fill{height:100%}
+#quote{color:#7c3aed;font-weight:bold}
+#timer{font-size:36px;font-weight:bold;color:var(--main)}
 body.dark{background:#111827;color:#fff}
 body.dark .container{background:#1f2937;color:#fff}
-body.dark #result{background:#374151}
-body.dark h1,body.dark #timer{color:#93c5fd}
-.heart{position:fixed;font-size:28px;animation:fall 2s linear forwards;pointer-events:none}
+body.dark .box{background:#374151}
+.heart{position:fixed;font-size:27px;animation:fall 2s linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(100vh) rotate(360deg);opacity:0}}
+.chart{display:flex;align-items:flex-end;gap:12px;height:130px;justify-content:center}
+.col{width:48px;color:#fff;border-radius:7px 7px 0 0;font-size:12px}
+@media print{button,input,select{display:none}}
 </style>
 </head>
 <body>
 <div class="container">
-<button onclick="document.body.classList.toggle('dark')" style="float:left;background:#111827">🌙 وضع ليلي</button>
+<button onclick="document.body.classList.toggle('dark')" style="float:left;background:#111827">🌙</button>
 <h1>📚 مساعد الدراسة الذكي</h1>
 <p id="quote"></p>
-<p>تنظيم وقت المذاكرة بناءً على درجاتك</p>
+<p id="hello">تنظيم وقت المذاكرة بناءً على درجاتك</p>
+<div>
+<button onclick="setColor('#db2777')" style="background:#db2777">بينك 🎨</button>
+<button onclick="setColor('#7c3aed')" style="background:#7c3aed">بنفسجي 🎨</button>
+<button onclick="setColor('#1e40af')" style="background:#1e40af">أزرق 🎨</button>
+</div>
+<p>⭐ نقاطي: <b id="points">0</b> | 🏅 مستواي: <b id="level">مبتدئة</b></p>
+
+<input id="student" placeholder="اسم الطالب">
+<select id="grade">
+<option value="">اختر الصف</option>
+<option>الأول الابتدائي</option><option>الثاني الابتدائي</option><option>الثالث الابتدائي</option>
+<option>الرابع الابتدائي</option><option>الخامس الابتدائي</option><option>السادس الابتدائي</option>
+<option>الأول الإعدادي</option><option>الثاني الإعدادي</option><option>الثالث الإعدادي</option>
+<option>الأول الثانوي</option><option>الثاني الثانوي</option><option>الثالث الثانوي</option>
+</select>
+<button onclick="saveStudent()">حفظ الاسم والصف</button>
+<hr>
 
 <h3>⏱️ مؤقت التركيز</h3>
 <div id="timer">25:00</div>
-<button onclick="startTimer()">ابدأ المذاكرة</button>
+<button onclick="startTimer()">ابدأ</button>
 <button onclick="resetTimer()" style="background:#64748b">إعادة</button>
+<hr>
+
+<h3>❓ سؤال اليوم</h3>
+<p id="quizQ"></p><div id="quizA"></div><p id="quizR"></p>
 <hr>
 
 <input id="subject" placeholder="اسم المادة">
 <input id="score" type="number" placeholder="الدرجة من 100">
-<br>
-<label>تاريخ الامتحان:</label>
-<input id="exam" type="date">
-<br>
-<button onclick="addSubject()">إضافة المادة وتحليلها</button>
+<br><label>تاريخ الامتحان:</label><input id="exam" type="date"><br>
+<button onclick="addSubject()">إضافة وتحليل</button>
+<button onclick="window.print()" style="background:#059669">🖨️ طباعة / PDF</button>
 <button onclick="clearAll()" style="background:#64748b">مسح الكل</button>
-<div id="result"><h3>تحليل الأداء والجدول:</h3><div id="list"></div></div>
+
+<div id="result" class="box" style="display:none">
+<h3>🎯 المواد مرتبة بالأولوية:</h3><div id="list"></div>
+<h3>🏆 المعدل العام:</h3><div id="average"></div>
+<h3>📈 رسم بياني للدرجات:</h3><div id="chart" class="chart"></div>
+<h3>📝 خطة النهاردة:</h3><div id="today"></div>
+<h3>📅 الجدول الأسبوعي:</h3><div id="week"></div>
+</div>
 <p style="color:#888;font-size:13px">إعداد الطالبة: آية منصور</p>
 </div>
 
 <script>
-let quotes=["💪 انتي قدها يا آية","🌟 كل يوم خطوة لقدام","📚 المذاكرة النهاردة نجاح بكرة","🔥 ركزي وهتوصلي","🏆 النجاح بيحب اللي بيكمل"];
-document.getElementById('quote').textContent=quotes[Math.floor(Math.random()*quotes.length)];
+let $=id=>document.getElementById(id);
+let quotes=["💪 انتي قدها","🌟 كل يوم خطوة لقدام","📚 مذاكرة النهاردة نجاح بكرة","🔥 ركزي وهتوصلي"];
+$('quote').textContent=quotes[Math.floor(Math.random()*quotes.length)];
 
 let subjects=JSON.parse(localStorage.getItem('subjects')||'[]');
+let points=+localStorage.getItem('points')||0;
+function setColor(c){document.documentElement.style.setProperty('--main',c);localStorage.setItem('color',c);}
+if(localStorage.getItem('color'))setColor(localStorage.getItem('color'));
+
+function showPoints(){
+ $('points').textContent=points;
+ $('level').textContent=points>=100?'بطلة 🏆':points>=50?'متقدمة 🔥':points>=20?'نشيطة ⭐':'مبتدئة 🌱';
+ localStorage.setItem('points',points);
+}
+function saveStudent(){
+ let n=$('student').value.trim(),g=$('grade').value;
+ if(!n||!g){alert('اكتبي الاسم واختاري الصف');return;}
+ localStorage.setItem('student',n);localStorage.setItem('grade',g);showStudent();
+}
+function showStudent(){
+ let n=localStorage.getItem('student'),g=localStorage.getItem('grade');
+ if(n)$('hello').textContent=`👋 أهلاً يا ${n}، الصف ${g}، جاهزة تذاكري؟`;
+ $('student').value=n||'';$('grade').value=g||'';
+}
+function advice(s){return s<50?'🤖 ابدئي من الأساسيات وحلي أمثلة سهلة الأول':s<65?'🤖 ركزي على الدروس اللي بتغلطي فيها كتير':s<85?'🤖 حلي امتحانات سابقة بوقت محدد':'🤖 ممتازة، علّمي غيرك عشان تثبتي المعلومة';}
+
 function render(){
-  let list=document.getElementById('list');
-  list.innerHTML='';
-  subjects.forEach((x,i)=>{
-    let left=Math.ceil((new Date(x.exam)-new Date())/86400000);
-    let color=x.score<65?'#dc2626':'#16a34a';
-    let text=x.score<65?'ضعيفة، ذاكريها ساعتين يومياً':'جيدة، مراجعة وحل امتحانات';
-    list.innerHTML+=`<span class="${x.score<65?'weak':'good'}">${x.s} (${x.score}%)</span>: ${text}
-    <div class="bar"><div class="fill" style="width:${x.score}%;background:${color}"></div></div>
-    ⏳ فاضل ${left} يوم على الامتحان<br>
-    <label><input type="checkbox" onchange="celebrate(this)"> خلصت مذاكرة النهاردة</label><hr>`;
-  });
-  document.getElementById('result').style.display=subjects.length?'block':'none';
+ subjects.sort((a,b)=>(a.score-b.score)||(new Date(a.exam)-new Date(b.exam)));
+ $('list').innerHTML=subjects.map((x,i)=>{
+  let left=Math.ceil((new Date(x.exam)-new Date())/86400000);
+  let danger=left<=3;
+  return `<div class="${danger?'danger':''}">
+  <span class="${x.score<65?'weak':'good'}">${i+1}. ${x.s} (${x.score}%)</span>:
+  ${x.score<65?'ضعيفة، ساعتين يومياً':'جيدة، مراجعة وحل امتحانات'}
+  <div class="bar"><div class="fill" style="width:${x.score}%;background:${x.score<65?'#dc2626':'#16a34a'}"></div></div>
+  ${danger?'🚨 خطر! ':''}⏳ فاضل ${left} يوم على الامتحان<br>${advice(x.score)}<br>
+  <label><input type="checkbox" onchange="done(this)"> خلصت مذاكرة النهاردة (+10 نقاط)</label>
+  <button onclick="del(${i})" style="background:#dc2626;padding:4px 9px">🗑️ حذف</button></div><hr>`;
+ }).join('');
+
+ if(subjects.length){
+  let avg=Math.round(subjects.reduce((a,x)=>a+x.score,0)/subjects.length);
+  let grade=avg>=85?'ممتاز 🏆':avg>=75?'جيد جداً 🌟':avg>=65?'جيد 👍':'محتاجة تركيز 💪';
+  $('average').textContent=`متوسط درجاتك ${avg}% وتقديرك: ${grade}`;
+  $('chart').innerHTML=subjects.map(x=>`<div><div class="col" style="height:${x.score}px;background:${x.score<65?'#dc2626':'#16a34a'}">${x.score}%</div>${x.s}</div>`).join('');
+  $('today').innerHTML=`ذاكري <b>${subjects[0].s}</b> ساعتين، وبعدها راجعي ${subjects[1]?subjects[1].s:'مادة تانية'} نص ساعة، وحلي 10 أسئلة.`;
+  let days=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+  $('week').innerHTML=days.map((d,i)=>`${d}: ${subjects[i%subjects.length].s}`).join('<br>');
+ }
+ $('result').style.display=subjects.length?'block':'none';
+ localStorage.setItem('subjects',JSON.stringify(subjects));
 }
 function addSubject(){
-  let s=document.getElementById('subject').value.trim();
-  let score=+document.getElementById('score').value;
-  let exam=document.getElementById('exam').value;
-  if(!s||score<0||score>100||!exam){alert('املي كل الخانات صح');return;}
-  subjects.push({s,score,exam});
-  localStorage.setItem('subjects',JSON.stringify(subjects));
-  render();
+ let s=$('subject').value.trim(),score=+$('score').value,exam=$('exam').value;
+ if(!s||score<0||score>100||!exam){alert('املي كل الخانات صح');return;}
+ subjects.push({s,score,exam});render();
 }
-function clearAll(){subjects=[];localStorage.removeItem('subjects');render();}
-function celebrate(box){
-  box.parentNode.classList.toggle('done',box.checked);
-  if(!box.checked)return;
-  for(let i=0;i<30;i++){
-    let h=document.createElement('div');
-    h.className='heart';
-    h.textContent=['🎉','⭐','💗','✨'][i%4];
-    h.style.left=Math.random()*100+'vw';
-    h.style.top='-40px';
-    document.body.appendChild(h);
-    setTimeout(()=>h.remove(),2000);
-  }
+function del(i){subjects.splice(i,1);render();}
+function clearAll(){subjects=[];render();}
+function beep(){let a=new AudioContext(),o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();setTimeout(()=>o.stop(),400);}
+function done(box){
+ if(!box.checked)return;
+ points+=10;showPoints();beep();
+ for(let i=0;i<30;i++){let h=document.createElement('div');h.className='heart';h.textContent=['🎉','⭐','💗','✨'][i%4];h.style.left=Math.random()*100+'vw';h.style.top='-40px';document.body.appendChild(h);setTimeout(()=>h.remove(),2000);}
 }
-let sec=1500,interval;
-function show(){document.getElementById('timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
-function startTimer(){
-  clearInterval(interval);
-  interval=setInterval(()=>{sec--;show();if(sec<=0){clearInterval(interval);alert('🎉 خلص وقت التركيز، خدي راحة');}},1000);
+let sec=1500,timer;
+function showT(){$('timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
+function startTimer(){clearInterval(timer);timer=setInterval(()=>{sec--;showT();if(sec<=0){clearInterval(timer);beep();alert('🎉 خلص التركيز، خدي راحة');}},1000);}
+function resetTimer(){clearInterval(timer);sec=1500;showT();}
+
+let quiz=[
+{q:'كام 7 × 8؟',a:['54','56','64'],c:1},
+{q:'عاصمة مصر إيه؟',a:['القاهرة','الجيزة','إسكندرية'],c:0},
+{q:'كام 15 + 27؟',a:['32','42','52'],c:1},
+{q:'الماء بيتكون من هيدروجين وإيه؟',a:['كربون','أكسجين','نيتروجين'],c:1}
+];
+let todayQ=quiz[new Date().getDate()%quiz.length];
+$('quizQ').textContent=todayQ.q;
+$('quizA').innerHTML=todayQ.a.map((a,i)=>`<button onclick="answer(${i})">${a}</button>`).join('');
+function answer(i){
+ if(i===todayQ.c){$('quizR').textContent='✅ صح! +5 نقاط';points+=5;showPoints();beep();}
+ else $('quizR').textContent='❌ غلط، حاولي تاني';
 }
-function resetTimer(){clearInterval(interval);sec=1500;show();}
-render();
+showStudent();showPoints();render();
 </script>
 </body>
 </html>

@@ -5,12 +5,12 @@
 <title>مساعد الدراسة الذكي</title>
 <style>
 :root{--main:#1e40af}
-body{font-family:Tahoma,Arial;background:#f4f7fb;margin:0;padding:15px;text-align:center;transition:.3s}
+body{font-family:Tahoma,Arial;background:#f4f7fb;margin:0;padding:15px;text-align:center}
 .container{max-width:650px;margin:auto;background:#fff;padding:22px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.1)}
-h1{color:var(--main);margin:5px}
+h1{color:var(--main)}
 input,select,button{padding:10px;margin:6px 3px;border-radius:7px;border:1px solid #ccc;font-size:15px}
 button{background:var(--main);color:#fff;border:none;cursor:pointer}
-.box{margin-top:16px;text-align:right;background:#eef2ff;padding:14px;border-radius:9px;line-height:1.9}
+.box{margin-top:14px;text-align:right;background:#eef2ff;padding:14px;border-radius:9px;line-height:1.9}
 .weak{color:#b91c1c;font-weight:bold}.good{color:#15803d;font-weight:bold}
 .danger{background:#fee2e2;border:2px solid #dc2626;border-radius:8px;padding:6px}
 .bar{height:14px;background:#ddd;border-radius:10px;overflow:hidden}.fill{height:100%}
@@ -18,10 +18,10 @@ button{background:var(--main);color:#fff;border:none;cursor:pointer}
 #timer{font-size:36px;font-weight:bold;color:var(--main)}
 #bunny{font-size:55px}
 #bunnyText{background:#fef3c7;display:inline-block;padding:8px 14px;border-radius:16px;font-weight:bold}
-.card{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;padding:35px 15px;border-radius:14px;font-size:20px;cursor:pointer;margin:10px auto;max-width:380px;min-height:55px}
+.card{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;padding:35px 15px;border-radius:14px;font-size:22px;font-weight:bold;cursor:pointer;margin:10px auto;max-width:380px}
 #chat{text-align:right;max-height:220px;overflow:auto}
-.msg{padding:8px 12px;border-radius:12px;margin:6px 0;display:inline-block;clear:both}
-.me{background:#dbeafe;float:left}.bot{background:#dcfce7;float:right}
+.msg{padding:8px 12px;border-radius:12px;margin:6px 0}
+.me{background:#dbeafe}.bot{background:#dcfce7}
 #cert{display:none;border:6px double #b45309;padding:28px;border-radius:12px;background:#fffbeb;margin-top:16px}
 body.dark{background:#111827;color:#fff}
 body.dark .container{background:#1f2937;color:#fff}
@@ -39,7 +39,7 @@ body.dark #bunnyText{color:#111}
 <div class="container">
 <button onclick="document.body.classList.toggle('dark')" style="float:left;background:#111827">🌙</button>
 <h1>📚 مساعد الدراسة الذكي</h1>
-<p id="quote"></p>
+<p id="quote">💪 انتي قدها</p>
 <div id="bunny">🐰</div>
 <p id="bunnyText">أهلاً! يلا نذاكر مع بعض</p>
 <p id="hello">تنظيم وقت المذاكرة بناءً على درجاتك</p>
@@ -68,7 +68,7 @@ body.dark #bunnyText{color:#111}
 <hr>
 
 <h3>🃏 فلاش كاردز، دوسي على الكارت</h3>
-<div class="card" id="card" onclick="flipCard()"></div>
+<div class="card" id="card" onclick="flipCard()">كام 9 × 6؟</div>
 <button onclick="nextCard()">الكارت اللي بعده ⏭️</button><br>
 <input id="cardQ" placeholder="سؤال جديد">
 <input id="cardA" placeholder="إجابته">
@@ -78,7 +78,7 @@ body.dark #bunnyText{color:#111}
 <h3>✍️ واجباتي</h3>
 <input id="hwInput" placeholder="اكتبي الواجب">
 <button onclick="addHw()">إضافة واجب</button>
-<div id="hwList" class="box"></div>
+<div id="hwList" class="box">لسه مفيش واجبات 🎉</div>
 <hr>
 
 <h3>⏱️ مؤقت التركيز</h3>
@@ -88,7 +88,13 @@ body.dark #bunnyText{color:#111}
 <hr>
 
 <h3>❓ سؤال اليوم</h3>
-<p id="quizQ"></p><div id="quizA"></div><p id="quizR"></p>
+<p id="quizQ">كام 7 × 8؟</p>
+<div id="quizA">
+<button onclick="answer(0)">54</button>
+<button onclick="answer(1)">56</button>
+<button onclick="answer(2)">64</button>
+</div>
+<p id="quizR"></p>
 <hr>
 
 <input id="subject" placeholder="اسم المادة">
@@ -118,15 +124,13 @@ body.dark #bunnyText{color:#111}
 </div>
 
 <script>
-let $=id=>document.getElementById(id);
-let quotes=["💪 انتي قدها","🌟 كل يوم خطوة لقدام","📚 مذاكرة النهاردة نجاح بكرة","🔥 ركزي وهتوصلي"];
-$('quote').textContent=quotes[Math.floor(Math.random()*quotes.length)];
-let subjects=JSON.parse(localStorage.getItem('subjects')||'[]');
-let homework=JSON.parse(localStorage.getItem('homework')||'[]');
-let cards=JSON.parse(localStorage.getItem('cards')||'null')||[
-{q:'كام 9 × 6؟',a:'54'},{q:'عاصمة مصر؟',a:'القاهرة'},
-{q:'الماء رمزه الكيميائي؟',a:'H2O'},{q:'كام 100 - 37؟',a:'63'}];
-let points=+localStorage.getItem('points')||0,cardIndex=0,flipped=false;
+function $(id){return document.getElementById(id);}
+var subjects=[];try{subjects=JSON.parse(localStorage.getItem('subjects'))||[];}catch(e){subjects=[];}
+var homework=[];try{homework=JSON.parse(localStorage.getItem('homework'))||[];}catch(e){homework=[];}
+var cards=[{q:'كام 9 × 6؟',a:'54'},{q:'عاصمة مصر؟',a:'القاهرة'},{q:'الماء رمزه الكيميائي؟',a:'H2O'},{q:'كام 100 - 37؟',a:'63'}];
+try{var saved=JSON.parse(localStorage.getItem('cards'));if(saved&&saved.length)cards=saved;}catch(e){}
+var points=parseInt(localStorage.getItem('points'))||0;
+var cardIndex=0,flipped=false;
 
 function setColor(c){document.documentElement.style.setProperty('--main',c);localStorage.setItem('color',c);}
 if(localStorage.getItem('color'))setColor(localStorage.getItem('color'));
@@ -142,55 +146,95 @@ function showPoints(){
  $('certGrade').textContent='الصف '+(localStorage.getItem('grade')||'');
 }
 function saveStudent(){
- let n=$('student').value.trim(),g=$('grade').value;
+ var n=$('student').value.trim(),g=$('grade').value;
  if(!n||!g){alert('اكتبي الاسم واختاري الصف');return;}
  localStorage.setItem('student',n);localStorage.setItem('grade',g);showStudent();showPoints();
 }
 function showStudent(){
- let n=localStorage.getItem('student'),g=localStorage.getItem('grade');
- if(n)$('hello').textContent=`👋 أهلاً يا ${n}، الصف ${g}، جاهزة تذاكري؟`;
+ var n=localStorage.getItem('student'),g=localStorage.getItem('grade');
+ if(n)$('hello').textContent='👋 أهلاً يا '+n+'، الصف '+g+'، جاهزة تذاكري؟';
  $('student').value=n||'';$('grade').value=g||'';
 }
 function askBot(){
- let q=$('chatInput').value.trim();if(!q)return;
- $('chat').innerHTML+=`<div class="msg me">${q}</div>`;
- let r='🤖 اسأليني عن: أذاكر إيه، امتحاني امتى، نقاطي كام';
- let sorted=[...subjects].sort((a,b)=>a.score-b.score);
- if(q.includes('ذاكر')||q.includes('أذاكر'))
-   r=sorted.length?`🤖 ذاكري ${sorted[0].s} الأول، دي أضعف مادة عندك (${sorted[0].score}%) ساعتين النهاردة`:'🤖 ضيفي موادك الأول وأنا أقولك تذاكري إيه';
- else if(q.includes('امتحان')){
-   let soon=[...subjects].sort((a,b)=>new Date(a.exam)-new Date(b.exam))[0];
-   r=soon?`🤖 أقرب امتحان هو ${soon.s} وفاضله ${Math.ceil((new Date(soon.exam)-new Date())/86400000)} يوم`:'🤖 لسه مضفتيش امتحانات';
+ var q=$('chatInput').value.trim();if(!q)return;
+ $('chat').innerHTML+='<div class="msg me">'+q+'</div>';
+ var r='🤖 اسأليني عن: أذاكر إيه، امتحاني امتى، نقاطي كام';
+ var sorted=subjects.slice().sort(function(a,b){return a.score-b.score;});
+ if(q.indexOf('ذاكر')>-1){
+   r=sorted.length?'🤖 ذاكري '+sorted[0].s+' الأول، دي أضعف مادة عندك ('+sorted[0].score+'%) ساعتين النهاردة':'🤖 ضيفي موادك الأول وأنا أقولك تذاكري إيه';
+ }else if(q.indexOf('امتحان')>-1){
+   var soon=subjects.slice().sort(function(a,b){return new Date(a.exam)-new Date(b.exam);})[0];
+   r=soon?'🤖 أقرب امتحان هو '+soon.s+' وفاضله '+Math.ceil((new Date(soon.exam)-new Date())/86400000)+' يوم':'🤖 لسه مضفتيش امتحانات';
+ }else if(q.indexOf('نق')>-1){
+   r='🤖 نقاطك '+points+'، وفاضلك '+Math.max(0,100-points)+' نقطة على الشهادة 🏅';
+ }else if(q.indexOf('سلام')>-1||q.indexOf('اهلا')>-1||q.indexOf('أهلا')>-1){
+   r='🤖 أهلاً بيكي 🌟 يلا نذاكر؟';
+ }else if(q.indexOf('واجب')>-1){
+   r='🤖 عندك '+homework.filter(function(h){return !h.done;}).length+' واجب لسه مخلصش';
  }
- else if(q.includes('نقط')||q.includes('نقاط'))r=`🤖 نقاطك ${points}، وفاضلك ${Math.max(0,100-points)} نقطة على الشهادة 🏅`;
- else if(q.includes('سلام')||q.includes('اهلا')||q.includes('أهلا'))r='🤖 أهلاً بيكي 🌟 يلا نذاكر؟';
- else if(q.includes('واجب'))r=`🤖 عندك ${homework.filter(h=>!h.done).length} واجب لسه مخلصش`;
- setTimeout(()=>{$('chat').innerHTML+=`<div class="msg bot">${r}</div>`;$('chat').scrollTop=9999;},400);
+ setTimeout(function(){$('chat').innerHTML+='<div class="msg bot">'+r+'</div>';$('chat').scrollTop=9999;},400);
  $('chatInput').value='';
 }
 function showCard(){$('card').textContent=flipped?cards[cardIndex].a:cards[cardIndex].q;}
 function flipCard(){flipped=!flipped;showCard();}
 function nextCard(){cardIndex=(cardIndex+1)%cards.length;flipped=false;showCard();}
 function addCard(){
- let q=$('cardQ').value.trim(),a=$('cardA').value.trim();
+ var q=$('cardQ').value.trim(),a=$('cardA').value.trim();
  if(!q||!a){alert('اكتبي السؤال والإجابة');return;}
- cards.push({q,a});localStorage.setItem('cards',JSON.stringify(cards));
+ cards.push({q:q,a:a});localStorage.setItem('cards',JSON.stringify(cards));
  cardIndex=cards.length-1;flipped=false;showCard();$('cardQ').value='';$('cardA').value='';
 }
 function renderHw(){
- $('hwList').innerHTML=homework.length?homework.map((h,i)=>
- `<label class="${h.done?'done':''}"><input type="checkbox" ${h.done?'checked':''} onchange="toggleHw(${i})"> ${h.text}</label>
- <button onclick="delHw(${i})" style="background:#dc2626;padding:3px 8px">🗑️</button><br>`).join(''):'لسه مفيش واجبات 🎉';
+ if(homework.length){
+  $('hwList').innerHTML=homework.map(function(h,i){
+   return '<label class="'+(h.done?'done':'')+'"><input type="checkbox" '+(h.done?'checked':'')+' onchange="toggleHw('+i+')"> '+h.text+'</label> <button onclick="delHw('+i+')" style="background:#dc2626;padding:3px 8px">🗑️</button><br>';
+  }).join('');
+ }else{$('hwList').innerHTML='لسه مفيش واجبات 🎉';}
  localStorage.setItem('homework',JSON.stringify(homework));
 }
-function addHw(){let t=$('hwInput').value.trim();if(!t)return;homework.push({text:t,done:false});$('hwInput').value='';renderHw();}
+function addHw(){var t=$('hwInput').value.trim();if(!t)return;homework.push({text:t,done:false});$('hwInput').value='';renderHw();}
 function toggleHw(i){homework[i].done=!homework[i].done;if(homework[i].done){points+=5;showPoints();}renderHw();}
 function delHw(i){homework.splice(i,1);renderHw();}
 
 function advice(s){return s<50?'🤖 ابدئي من الأساسيات وحلي أمثلة سهلة':s<65?'🤖 ركزي على الدروس اللي بتغلطي فيها':s<85?'🤖 حلي امتحانات سابقة بوقت محدد':'🤖 ممتازة، علّمي غيرك';}
 function render(){
- subjects.sort((a,b)=>(a.score-b.score)||(new Date(a.exam)-new Date(b.exam)));
- $('list').innerHTML=subjects.map((x,i)=>{
-  let left=Math.ceil((new Date(x.exam)-new Date())/86400000);
-  return `<div class="${left<=3?'danger':''}">
- 
+ subjects.sort(function(a,b){return (a.score-b.score)||(new Date(a.exam)-new Date(b.exam));});
+ $('list').innerHTML=subjects.map(function(x,i){
+  var left=Math.ceil((new Date(x.exam)-new Date())/86400000);
+  return '<div class="'+(left<=3?'danger':'')+'"><span class="'+(x.score<65?'weak':'good')+'">'+(i+1)+'. '+x.s+' ('+x.score+'%)</span>: '+(x.score<65?'ضعيفة، ساعتين يومياً':'جيدة، مراجعة وحل امتحانات')+'<div class="bar"><div class="fill" style="width:'+x.score+'%;background:'+(x.score<65?'#dc2626':'#16a34a')+'"></div></div>'+(left<=3?'🚨 خطر! ':'')+'⏳ فاضل '+left+' يوم<br>'+advice(x.score)+'<br><label><input type="checkbox" onchange="done(this)"> خلصت مذاكرة النهاردة (+10)</label> <button onclick="del('+i+')" style="background:#dc2626;padding:4px 9px">🗑️</button></div><hr>';
+ }).join('');
+ if(subjects.length){
+  var avg=Math.round(subjects.reduce(function(a,x){return a+x.score;},0)/subjects.length);
+  $('average').textContent='متوسطك '+avg+'% وتقديرك: '+(avg>=85?'ممتاز 🏆':avg>=75?'جيد جداً 🌟':avg>=65?'جيد 👍':'محتاجة تركيز 💪');
+  $('chart').innerHTML=subjects.map(function(x){return '<div><div class="col" style="height:'+x.score+'px;background:'+(x.score<65?'#dc2626':'#16a34a')+'">'+x.score+'%</div>'+x.s+'</div>';}).join('');
+  $('today').innerHTML='ذاكري <b>'+subjects[0].s+'</b> ساعتين، وراجعي '+(subjects[1]?subjects[1].s:'مادة تانية')+' نص ساعة.';
+  var days=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+  $('week').innerHTML=days.map(function(d,i){return d+': '+subjects[i%subjects.length].s;}).join('<br>');
+ }
+ $('result').style.display=subjects.length?'block':'none';
+ localStorage.setItem('subjects',JSON.stringify(subjects));
+}
+function addSubject(){
+ var s=$('subject').value.trim(),score=parseInt($('score').value),exam=$('exam').value;
+ if(!s||isNaN(score)||score<0||score>100||!exam){alert('املي كل الخانات صح');return;}
+ subjects.push({s:s,score:score,exam:exam});render();
+}
+function del(i){subjects.splice(i,1);render();}
+function clearAll(){subjects=[];render();}
+function beep(){try{var a=new AudioContext(),o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();setTimeout(function(){o.stop();},400);}catch(e){}}
+function done(box){
+ if(!box.checked)return;points+=10;showPoints();beep();
+ for(var i=0;i<30;i++){var h=document.createElement('div');h.className='heart';h.textContent=['🎉','⭐','💗','✨'][i%4];h.style.left=(Math.random()*100)+'vw';h.style.top='-40px';document.body.appendChild(h);(function(el){setTimeout(function(){el.remove();},2000);})(h);}
+}
+var sec=1500,timer=null;
+function showT(){$('timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
+function startTimer(){clearInterval(timer);timer=setInterval(function(){sec--;showT();if(sec<=0){clearInterval(timer);beep();alert('🎉 خلص التركيز');}},1000);}
+function resetTimer(){clearInterval(timer);sec=1500;showT();}
+function answer(i){
+ if(i===1){$('quizR').textContent='✅ صح! +5 نقاط';points+=5;showPoints();beep();}
+ else{$('quizR').textContent='❌ غلط، حاولي تاني';}
+}
+showStudent();showPoints();render();renderHw();showCard();
+</script>
+</body>
+</html>

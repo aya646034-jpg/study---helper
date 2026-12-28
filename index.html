@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <title>مساعد الدراسة الذكي</title>
 <style>
-body{font-family:Tahoma,Arial;background:#f4f7fb;margin:0;padding:20px;text-align:center}
+body{font-family:Tahoma,Arial;background:#f4f7fb;margin:0;padding:20px;text-align:center;transition:.3s}
 .container{max-width:600px;margin:auto;background:#fff;padding:25px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
 h1{color:#1e40af}
 input,button{padding:10px;margin:8px 4px;border-radius:6px;border:1px solid #ccc;font-size:15px}
@@ -13,12 +13,31 @@ button{background:#1e40af;color:#fff;border:none;cursor:pointer}
 .weak{color:#b91c1c;font-weight:bold}
 .good{color:#15803d;font-weight:bold}
 .done{text-decoration:line-through;color:gray}
+.bar{height:14px;background:#ddd;border-radius:10px;overflow:hidden;margin:5px 0}
+.fill{height:100%;border-radius:10px}
+#quote{color:#7c3aed;font-weight:bold;font-size:17px}
+#timer{font-size:38px;font-weight:bold;color:#1e40af;margin:10px}
+body.dark{background:#111827;color:#fff}
+body.dark .container{background:#1f2937;color:#fff}
+body.dark #result{background:#374151}
+body.dark h1,body.dark #timer{color:#93c5fd}
+.heart{position:fixed;font-size:28px;animation:fall 2s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(100vh) rotate(360deg);opacity:0}}
 </style>
 </head>
 <body>
 <div class="container">
+<button onclick="document.body.classList.toggle('dark')" style="float:left;background:#111827">🌙 وضع ليلي</button>
 <h1>📚 مساعد الدراسة الذكي</h1>
+<p id="quote"></p>
 <p>تنظيم وقت المذاكرة بناءً على درجاتك</p>
+
+<h3>⏱️ مؤقت التركيز</h3>
+<div id="timer">25:00</div>
+<button onclick="startTimer()">ابدأ المذاكرة</button>
+<button onclick="resetTimer()" style="background:#64748b">إعادة</button>
+<hr>
+
 <input id="subject" placeholder="اسم المادة">
 <input id="score" type="number" placeholder="الدرجة من 100">
 <br>
@@ -28,27 +47,59 @@ button{background:#1e40af;color:#fff;border:none;cursor:pointer}
 <button onclick="addSubject()">إضافة المادة وتحليلها</button>
 <button onclick="clearAll()" style="background:#64748b">مسح الكل</button>
 <div id="result"><h3>تحليل الأداء والجدول:</h3><div id="list"></div></div>
-<p style="color:#666;font-size:13px">إعداد الطالبة: آية منصور</p>
+<p style="color:#888;font-size:13px">إعداد الطالبة: آية منصور</p>
 </div>
+
 <script>
+let quotes=["💪 انتي قدها يا آية","🌟 كل يوم خطوة لقدام","📚 المذاكرة النهاردة نجاح بكرة","🔥 ركزي وهتوصلي","🏆 النجاح بيحب اللي بيكمل"];
+document.getElementById('quote').textContent=quotes[Math.floor(Math.random()*quotes.length)];
+
+let subjects=JSON.parse(localStorage.getItem('subjects')||'[]');
+function render(){
+  let list=document.getElementById('list');
+  list.innerHTML='';
+  subjects.forEach((x,i)=>{
+    let left=Math.ceil((new Date(x.exam)-new Date())/86400000);
+    let color=x.score<65?'#dc2626':'#16a34a';
+    let text=x.score<65?'ضعيفة، ذاكريها ساعتين يومياً':'جيدة، مراجعة وحل امتحانات';
+    list.innerHTML+=`<span class="${x.score<65?'weak':'good'}">${x.s} (${x.score}%)</span>: ${text}
+    <div class="bar"><div class="fill" style="width:${x.score}%;background:${color}"></div></div>
+    ⏳ فاضل ${left} يوم على الامتحان<br>
+    <label><input type="checkbox" onchange="celebrate(this)"> خلصت مذاكرة النهاردة</label><hr>`;
+  });
+  document.getElementById('result').style.display=subjects.length?'block':'none';
+}
 function addSubject(){
   let s=document.getElementById('subject').value.trim();
   let score=+document.getElementById('score').value;
-  let exam=new Date(document.getElementById('exam').value);
-  if(!s||score<0||score>100||isNaN(exam)){alert('املي كل الخانات صح');return;}
-  let left=Math.ceil((exam-new Date())/86400000);
-  let advice=score<65
-    ? `<span class="weak">${s} (${score}%)</span>: ضعيفة، ذاكريها ساعتين يومياً`
-    : `<span class="good">${s} (${score}%)</span>: جيدة، مراجعة وحل امتحانات`;
-  document.getElementById('list').innerHTML+=
-    `${advice}<br>⏳ فاضل ${left} يوم على الامتحان<br>
-     <label><input type="checkbox" onchange="this.parentNode.classList.toggle('done')"> خلصت مذاكرة النهاردة</label><hr>`;
-  document.getElementById('result').style.display='block';
+  let exam=document.getElementById('exam').value;
+  if(!s||score<0||score>100||!exam){alert('املي كل الخانات صح');return;}
+  subjects.push({s,score,exam});
+  localStorage.setItem('subjects',JSON.stringify(subjects));
+  render();
 }
-function clearAll(){
-  document.getElementById('list').innerHTML='';
-  document.getElementById('result').style.display='none';
+function clearAll(){subjects=[];localStorage.removeItem('subjects');render();}
+function celebrate(box){
+  box.parentNode.classList.toggle('done',box.checked);
+  if(!box.checked)return;
+  for(let i=0;i<30;i++){
+    let h=document.createElement('div');
+    h.className='heart';
+    h.textContent=['🎉','⭐','💗','✨'][i%4];
+    h.style.left=Math.random()*100+'vw';
+    h.style.top='-40px';
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),2000);
+  }
 }
+let sec=1500,interval;
+function show(){document.getElementById('timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
+function startTimer(){
+  clearInterval(interval);
+  interval=setInterval(()=>{sec--;show();if(sec<=0){clearInterval(interval);alert('🎉 خلص وقت التركيز، خدي راحة');}},1000);
+}
+function resetTimer(){clearInterval(interval);sec=1500;show();}
+render();
 </script>
 </body>
 </html>

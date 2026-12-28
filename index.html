@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>مساعد الدراسة الذكي</title>
+  <style>
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background-color: #f4f7fb;
+      color: #222;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    h1 { color: #1e40af; }
+    .subtitle { color: #555; font-size: 14px; margin-bottom: 20px; }
+    input, button {
+      padding: 10px;
+      margin: 8px 4px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+    button {
+      background-color: #1e40af;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover { background-color: #1d4ed8; }
+    #result {
+      margin-top: 20px;
+      text-align: right;
+      background: #eef2ff;
+      padding: 15px;
+      border-radius: 8px;
+      display: none;
+    }
+    .weak { color: #b91c1c; font-weight: bold; }
+    .good { color: #15803d; font-weight: bold; }
+    footer { margin-top: 20px; font-size: 13px; color: #666; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>مساعد الدراسة الذكي</h1>
+    <p class="subtitle">مشروع لتنظيم وقت المذاكرة بناءً على درجاتك باستخدام الذكاء الاصطناعي</p>
+
+    <div>
+      <input type="text" id="subject" placeholder="اسم المادة (مثلاً: رياضيات)">
+      <input type="number" id="score" placeholder="الدرجة من 100" min="0" max="100">
+      <br>
+      <button onclick="addSubject()">إضافة المادة وتحليلها</button>
+      <button onclick="clearAll()" style="background-color:#64748b;">مسح الكل</button>
+    </div>
+
+    <div id="result">
+      <h3>تحليل الأداء واقتراح الجدول الذكي:</h3>
+      <ul id="list"></ul>
+    </div>
+
+    <footer>
+      إعداد الطالبة: [اكتبي اسمك هنا على جهازك]
+    </footer>
+  </div>
+
+  <script>
+    function addSubject() {
+      const subject = document.getElementById('subject').value.trim();
+      const score = Number(document.getElementById('score').value);
+
+      if (!subject || isNaN(score) || score < 0 || score > 100) {
+        alert('من فضلك أدخلي اسم المادة ودرجة صحيحة بين 0 و 100.');
+        return;
+      }
+
+      const list = document.getElementById('list');
+      const item = document.createElement('li');
+
+      if (score < 65) {
+        item.innerHTML = `<span class="weak">${subject} (${score}%)</span>: تحتاج تركيز أكبر (ساعتين يومياً ومراجعة الملخصات).`;
+      } else {
+        item.innerHTML = `<span class="good">${subject} (${score}%)</span>: مستواك جيد (مراجعة سريعة وحل امتحانات).`;
+      }
+
+      list.appendChild(item);
+      document.getElementById('result').style.display = 'block';
+      document.getElementById('subject').value = '';
+      document.getElementById('score').value = '';
+    }
+
+    function clearAll() {
+      document.getElementById('list').innerHTML = '';
+      document.getElementById('result').style.display = 'none';
+    }
+  </script>
+
+</body>
+</html>

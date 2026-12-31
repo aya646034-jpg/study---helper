@@ -5,108 +5,116 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مساعد الدراسة الذكي</title>
 <style>
-:root{--main:#1e40af}
 body{font-family:Tahoma,Arial;background:#f4f7fb;margin:0;padding:15px;text-align:center}
 .container{max-width:650px;margin:auto;background:#fff;padding:22px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.1)}
-h1{color:var(--main)}
+h1{color:#1e40af}
 input,select,button,textarea{padding:10px;margin:6px 3px;border-radius:7px;border:1px solid #ccc;font-size:15px;font-family:Tahoma}
-button{background:var(--main);color:#fff;border:none;cursor:pointer}
+button{background:#1e40af;color:#fff;border:none;cursor:pointer}
 .box{margin-top:14px;text-align:right;background:#eef2ff;padding:14px;border-radius:9px;line-height:1.9}
-.weak{color:#b91c1c;font-weight:bold}.good{color:#15803d;font-weight:bold}
-.danger{background:#fee2e2;border:2px solid #dc2626;border-radius:8px;padding:6px}
-.bar{height:14px;background:#ddd;border-radius:10px;overflow:hidden}.fill{height:100%}
-#quote{color:#7c3aed;font-weight:bold}
-#timer{font-size:36px;font-weight:bold;color:var(--main)}
+#timer{font-size:36px;font-weight:bold;color:#1e40af}
 #bunny{font-size:55px}
 #bunnyText{background:#fef3c7;display:inline-block;padding:8px 14px;border-radius:16px;font-weight:bold}
 #cert{display:none;border:6px double #b45309;padding:28px;border-radius:12px;background:#fffbeb;margin-top:16px}
 #alertBox{display:none;background:#fff7ed;border:2px solid #f97316;padding:12px;border-radius:10px;font-weight:bold}
+.done{text-decoration:line-through;color:gray}
+.bar{height:14px;background:#ddd;border-radius:10px;overflow:hidden}
+.fill{height:100%}
+.chart{display:flex;align-items:flex-end;gap:12px;height:140px;justify-content:center;overflow-x:auto}
+.col{width:48px;color:#fff;border-radius:7px 7px 0 0;font-size:12px}
 body.dark{background:#111827;color:#fff}
 body.dark .container{background:#1f2937;color:#fff}
 body.dark .box{background:#374151}
-body.dark #bunnyText{color:#111}
-.heart{position:fixed;font-size:27px;animation:fall 2s linear forwards;pointer-events:none}
-@keyframes fall{to{transform:translateY(100vh) rotate(360deg);opacity:0}}
-.chart{display:flex;align-items:flex-end;gap:12px;height:140px;justify-content:center;overflow-x:auto}
-.col{width:48px;color:#fff;border-radius:7px 7px 0 0;font-size:12px}
-.done{text-decoration:line-through;color:gray}
-@media print{button,input,select,textarea{display:none}}
 </style>
 </head>
 <body>
 <div class="container">
-<button onclick="document.body.classList.toggle('dark')" style="float:left;background:#111827">🌙</button>
-<h1>📚 مساعد الدراسة الذكي</h1>
-<p id="quote">💪 انتي قدها</p>
+<button onclick="toggleDark()" style="float:left;background:#111827">🌙</button>
+<h1 id="title">📚 مساعد الدراسة الذكي</h1>
 <div id="alertBox"></div>
 <div id="bunny">🐰</div>
-<p id="bunnyText">أهلاً! يلا نذاكر مع بعض</p>
-<p id="hello">تنظيم وقت المذاكرة بناءً على درجاتك</p>
+<p id="bunnyText">أهلا! يلا نذاكر مع بعض</p>
+<p id="hello">تنظيم وقت المذاكرة بناء على درجاتك</p>
 <div>
-<button onclick="setColor('#db2777')" style="background:#db2777">بينك 🎨</button>
-<button onclick="setColor('#7c3aed')" style="background:#7c3aed">بنفسجي 🎨</button>
-<button onclick="setColor('#1e40af')" style="background:#1e40af">أزرق 🎨</button>
+<button onclick="setColor('#db2777')" style="background:#db2777">بينك</button>
+<button onclick="setColor('#7c3aed')" style="background:#7c3aed">بنفسجي</button>
+<button onclick="setColor('#1e40af')" style="background:#1e40af">أزرق</button>
 </div>
-<p>⭐ نقاطي: <b id="points">0</b> | 🏅 مستواي: <b id="level">مبتدئة</b></p>
-<p style="color:#16a34a;font-weight:bold">💾 بياناتك بتتحفظ تلقائياً حتى بعد قفل الموقع</p>
+<p>نقاطي: <b id="points">0</b> | مستواي: <b id="level">مبتدئة</b></p>
+<p style="color:#16a34a;font-weight:bold">بياناتك بتتحفظ تلقائيا حتى بعد قفل الموقع</p>
 
 <input id="student" placeholder="اسم الطالب">
 <select id="grade">
 <option value="">اختر الصف</option>
-<option>الأول الابتدائي</option><option>الثاني الابتدائي</option><option>الثالث الابتدائي</option>
-<option>الرابع الابتدائي</option><option>الخامس الابتدائي</option><option>السادس الابتدائي</option>
-<option>الأول الإعدادي</option><option>الثاني الإعدادي</option><option>الثالث الإعدادي</option>
-<option>الأول الثانوي</option><option>الثاني الثانوي</option><option>الثالث الثانوي</option>
+<option>الأول الابتدائي</option>
+<option>الثاني الابتدائي</option>
+<option>الثالث الابتدائي</option>
+<option>الرابع الابتدائي</option>
+<option>الخامس الابتدائي</option>
+<option>السادس الابتدائي</option>
+<option>الأول الإعدادي</option>
+<option>الثاني الإعدادي</option>
+<option>الثالث الإعدادي</option>
+<option>الأول الثانوي</option>
+<option>الثاني الثانوي</option>
+<option>الثالث الثانوي</option>
 </select>
 <button onclick="saveStudent()">حفظ الاسم والصف</button>
 <hr>
 
-<h3>🤖 مساعد شرح الدروس</h3>
+<h3>مساعد شرح الدروس</h3>
 <select id="lessonSubject">
-<option>رياضيات</option><option>عربي</option><option>إنجليزي</option>
-<option>علوم</option><option>دراسات</option><option>دين</option>
+<option>رياضيات</option>
+<option>عربي</option>
+<option>إنجليزي</option>
+<option>علوم</option>
+<option>دراسات</option>
+<option>دين</option>
 </select>
-<input id="lesson" placeholder="اكتبي اسم الدرس" style="width:65%">
+<input id="lesson" placeholder="اكتبي اسم الدرس">
 <br>
-<textarea id="lessonText" placeholder="الصقي جزء الدرس اللي مش فاهماه هنا (اختياري)" rows="3" style="width:92%"></textarea>
+<textarea id="lessonText" placeholder="الصقي جزء الدرس اللي مش فاهماه هنا" rows="3" style="width:92%"></textarea>
 <br>
-<button onclick="explainLesson()">اشرحلي الدرس ✨</button>
+<button onclick="explainLesson()">اشرحلي الدرس</button>
 <div id="explain" class="box" style="display:none"></div>
 <hr>
 
-<h3>🔔 إشعارات المذاكرة</h3>
+<h3>إشعارات المذاكرة</h3>
 <label>فكريني الساعة:</label>
 <input id="remindTime" type="time">
 <button onclick="saveReminder()">تفعيل الإشعار</button>
 <p id="remindMsg"></p>
 <hr>
 
-<h3>🤖 خطة المذاكرة الذكية</h3>
+<h3>خطة المذاكرة الذكية</h3>
 <button onclick="smartPlan()">اقترحلي خطة مذاكرة</button>
 <div id="smart" class="box" style="display:none"></div>
 <hr>
 
-<h3>✍️ واجباتي</h3>
+<h3>واجباتي</h3>
 <input id="hwInput" placeholder="اكتبي الواجب">
 <button onclick="addHw()">إضافة واجب</button>
-<div id="hwList" class="box">لسه مفيش واجبات 🎉</div>
+<div id="hwList" class="box">لسه مفيش واجبات</div>
 <hr>
 
-<h3>📊 متابعة الإنجاز اليومي</h3>
+<h3>متابعة الإنجاز اليومي</h3>
 <div id="daily" class="box"></div>
-<button onclick="addDaily()">✅ أنجزت مهمة النهاردة (+10)</button>
+<button onclick="addDaily()">أنجزت مهمة النهاردة +10</button>
 <hr>
 
-<h3>📝 اختبار قصير لكل مادة</h3>
-<select id="quizSubject" onchange="startQuiz()">
+<h3>اختبار قصير لكل مادة</h3>
+<select id="quizSubject">
 <option value="">اختاري المادة</option>
-<option>رياضيات</option><option>عربي</option><option>إنجليزي</option>
-<option>علوم</option><option>دراسات</option>
+<option>رياضيات</option>
+<option>عربي</option>
+<option>إنجليزي</option>
+<option>علوم</option>
+<option>دراسات</option>
 </select>
+<button onclick="startQuiz()">ابدأ الاختبار</button>
 <div id="quizBox" class="box" style="display:none"></div>
 <hr>
 
-<h3>⏱️ مؤقت التركيز</h3>
+<h3>مؤقت التركيز</h3>
 <div id="timer">25:00</div>
 <button onclick="startTimer()">ابدأ</button>
 <button onclick="resetTimer()" style="background:#64748b">إعادة</button>
@@ -114,76 +122,317 @@ body.dark #bunnyText{color:#111}
 
 <input id="subject" placeholder="اسم المادة">
 <input id="score" type="number" placeholder="الدرجة من 100">
-<br><label>تاريخ الامتحان:</label><input id="exam" type="date"><br>
+<br>
+<label>تاريخ الامتحان:</label>
+<input id="exam" type="date">
+<br>
 <button onclick="addSubject()">إضافة وتحليل</button>
-<button onclick="window.print()" style="background:#059669">🖨️ طباعة / PDF</button>
+<button onclick="window.print()" style="background:#059669">طباعة</button>
 <button onclick="clearAll()" style="background:#64748b">مسح المواد</button>
 
 <div id="result" class="box" style="display:none">
-<h3>🎯 المواد مرتبة بالأولوية:</h3><div id="list"></div>
-<h3>🏆 المعدل العام:</h3><div id="average"></div>
-<h3>📈 تطور درجاتي:</h3><div id="chart" class="chart"></div><div id="trend"></div>
-<h3>📝 خطة النهاردة:</h3><div id="today"></div>
-<h3>📅 الجدول الأسبوعي:</h3><div id="week"></div>
+<h3>المواد مرتبة بالأولوية:</h3>
+<div id="list"></div>
+<h3>المعدل العام:</h3>
+<div id="average"></div>
+<h3>تطور درجاتي:</h3>
+<div id="chart" class="chart"></div>
+<div id="trend"></div>
+<h3>خطة النهاردة:</h3>
+<div id="today"></div>
+<h3>الجدول الأسبوعي:</h3>
+<div id="week"></div>
 </div>
 
 <div id="cert">
-<h2>🏅 شهادة تفوق 🏅</h2>
+<h2>شهادة تفوق</h2>
 <p>تشهد منصة مساعد الدراسة الذكي بأن الطالبة</p>
 <h2 id="certName"></h2>
 <p id="certGrade"></p>
 <p id="certPoints"></p>
-<button onclick="window.print()">🖨️ اطبعي الشهادة</button>
+<button onclick="window.print()">اطبعي الشهادة</button>
 </div>
 <p style="color:#888;font-size:13px">إعداد الطالبة: آية منصور</p>
 </div>
 
 <script>
-function $(id){return document.getElementById(id);}
-function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}}
-var subjects=load('subjects',[]),homework=load('homework',[]),dailyLog=load('dailyLog',{}),history=load('history',[]);
+function el(id){return document.getElementById(id);}
+function loadData(key,def){try{var v=JSON.parse(localStorage.getItem(key));return v||def;}catch(e){return def;}}
+var subjects=loadData('subjects',[]);
+var homework=loadData('homework',[]);
+var dailyLog=loadData('dailyLog',{});
+var scoreHistory=loadData('scoreHistory',[]);
 var points=parseInt(localStorage.getItem('points'))||0;
 function todayKey(){return new Date().toISOString().slice(0,10);}
 function saveAll(){
  localStorage.setItem('subjects',JSON.stringify(subjects));
  localStorage.setItem('homework',JSON.stringify(homework));
  localStorage.setItem('dailyLog',JSON.stringify(dailyLog));
- localStorage.setItem('history',JSON.stringify(history));
+ localStorage.setItem('scoreHistory',JSON.stringify(scoreHistory));
  localStorage.setItem('points',points);
 }
-function setColor(c){document.documentElement.style.setProperty('--main',c);localStorage.setItem('color',c);}
-if(localStorage.getItem('color'))setColor(localStorage.getItem('color'));
+function toggleDark(){document.body.classList.toggle('dark');}
+function setColor(c){el('title').style.color=c;localStorage.setItem('color',c);}
+if(localStorage.getItem('color')){el('title').style.color=localStorage.getItem('color');}
 
-/* 1- شرح الدروس */
-var tips={
- 'رياضيات':'ركزي على القانون الأول، وبعدين حلي مثال سهل، وبعدين مثال أصعب. اكتبي كل خطوة لوحدها ومتستعجليش في الحساب.',
- 'عربي':'اقري الدرس بصوت عالي، طلعي الكلمات الصعبة ومعانيها، وبعدين لخصي الفكرة الرئيسية في سطرين.',
- 'إنجليزي':'احفظي الكلمات الجديدة في جمل من عندك، واقري القاعدة وبعدين اعملي 3 جمل عليها.',
- 'علوم':'اربطي الدرس بحاجة من حياتك اليومية، وارسمي الفكرة أو اعملي جدول مقارنة.',
- 'دراسات':'اعملي خط زمني للأحداث أو خريطة ذهنية، واربطي السبب بالنتيجة.',
- 'دين':'اقري الآيات أو الحديث وفهمي المعنى العام، وبعدين طلعي الفايدة اللي تطبقيها في حياتك.'
-};
 function explainLesson(){
- var s=$('lessonSubject').value,l=$('lesson').value.trim(),t=$('lessonText').value.trim();
+ var s=el('lessonSubject').value;
+ var l=el('lesson').value.trim();
+ var t=el('lessonText').value.trim();
  if(!l){alert('اكتبي اسم الدرس الأول');return;}
- var box=$('explain');box.style.display='block';
- box.innerHTML='🤖 <b>شرح درس: '+l+'</b> ('+s+')<br><br>'+
- '📌 <b>الفكرة ببساطة:</b> الدرس ده بيعلمنا '+l+'، وهدفه إنك تفهمي الفكرة الأساسية وتقدري تطبقيها في أسئلة الامتحان.<br><br>'+
- (t?'📖 <b>الجزء اللي بعتّيه:</b> '+t+'<br>اقريه حتة حتة، وكل جملة اسألي نفسك: دي معناها ايه؟<br><br>':'')+
- '🧠 <b>ازاي تذاكريه:</b> '+tips[s]+'<br><br>'+
- '✍️ <b>خطواتك:</b><br>1. اقري الدرس مرة للفهم بس<br>2. علمي على النقط المهمة<br>3. لخصيه بكلامك في 5 سطور<br>4. حلي أسئلة عليه<br>5. اشرحيه بصوتك كأنك بتدرسي لحد<br><br>'+
- '❓ <b>اختبرى نفسك:</b><br>• ايه أهم فكرة في درس '+l+'؟<br>• ايه مثال عليها؟<br>• ايه أكتر حتة ممكن تيجي في الامتحان؟<br><br>'+
- '<button onclick="lessonDone()">فهمته ✅ (+10 نقاط)</button>';
+ var tip='';
+ if(s==='رياضيات'){tip='ركزي على القانون الأول، وحلي مثال سهل وبعدين مثال أصعب، واكتبي كل خطوة لوحدها.';}
+ else if(s==='عربي'){tip='اقري الدرس بصوت عالي، وطلعي الكلمات الصعبة ومعانيها، ولخصي الفكرة الرئيسية.';}
+ else if(s==='إنجليزي'){tip='احفظي الكلمات الجديدة في جمل، واعملي 3 جمل على القاعدة.';}
+ else if(s==='علوم'){tip='اربطي الدرس بحاجة من حياتك، وارسمي الفكرة أو اعملي جدول مقارنة.';}
+ else if(s==='دراسات'){tip='اعملي خط زمني للأحداث، واربطي السبب بالنتيجة.';}
+ else{tip='افهمي المعنى العام، وطلعي الفايدة اللي تطبقيها في حياتك.';}
+ var box=el('explain');
+ box.style.display='block';
+ box.innerHTML='<b>شرح درس: '+l+'</b> ('+s+')<br><br>'
+ +'الفكرة ببساطة: الدرس ده بيعلمنا '+l+'، وهدفه إنك تفهمي الفكرة الأساسية وتطبقيها في الامتحان.<br><br>'
+ +(t?'الجزء اللي بعتّيه: '+t+'<br>اقريه حتة حتة واسألي نفسك كل جملة معناها ايه.<br><br>':'')
+ +'ازاي تذاكريه: '+tip+'<br><br>'
+ +'خطواتك:<br>1. اقري الدرس مرة للفهم<br>2. علمي على النقط المهمة<br>3. لخصيه بكلامك في 5 سطور<br>4. حلي أسئلة عليه<br>5. اشرحيه بصوتك<br><br>'
+ +'اختبرى نفسك:<br>ايه أهم فكرة في الدرس؟<br>ايه مثال عليها؟<br>ايه أكتر حتة ممكن تيجي في الامتحان؟<br><br>'
+ +'<button onclick="lessonDone()">فهمته +10 نقاط</button>';
 }
-function lessonDone(){points+=10;dailyLog[todayKey()]=(dailyLog[todayKey()]||0)+1;saveAll();showPoints();celebrate();}
+function lessonDone(){
+ points+=10;
+ dailyLog[todayKey()]=(dailyLog[todayKey()]||0)+1;
+ saveAll();showPoints();
+ alert('برافو عليكي');
+}
 
-/* 3- الإشعارات */
 function saveReminder(){
- var t=$('remindTime').value;
+ var t=el('remindTime').value;
  if(!t){alert('اختاري الساعة الأول');return;}
  localStorage.setItem('remindTime',t);
- if('Notification' in window)Notification.requestPermission();
- $('remindMsg').textContent='🔔 تمام، هفكرك بالمذاكرة الساعة '+t+' (لازم الموقع يكون مفتوح)';
+ if(window.Notification){Notification.requestPermission();}
+ el('remindMsg').textContent='تمام، هفكرك بالمذاكرة الساعة '+t;
 }
 setInterval(function(){
  var t=localStorage.getItem('remindTime');
+ if(!t){return;}
+ var now=new Date();
+ var cur=('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2);
+ if(cur===t && localStorage.getItem('lastRemind')!==todayKey()+t){
+  localStorage.setItem('lastRemind',todayKey()+t);
+  alert('وقت المذاكرة! يلا بينا');
+ }
+},20000);
+
+var quizzes={
+ 'رياضيات':[['كام 7 في 8؟',['54','56','64'],1],['كام 15 + 27؟',['42','32','52'],0],['نص الـ 100 كام؟',['25','50','75'],1]],
+ 'عربي':[['جمع كلمة كتاب؟',['كتابات','كتب','كاتب'],1],['ضد كلمة كبير؟',['ضخم','صغير','طويل'],1],['الفعل في جملة لعب الولد؟',['الولد','لعب','في'],1]],
+ 'إنجليزي':[['معنى كلمة Book؟',['قلم','كتاب','باب'],1],['I ___ a student',['is','am','are'],1],['عكس كلمة Big؟',['Small','Tall','Fast'],0]],
+ 'علوم':[['الماء بيتكون من؟',['أكسجين وهيدروجين','كربون','حديد'],0],['أقرب كوكب للشمس؟',['الأرض','المريخ','عطارد'],2],['النبات بيصنع غذاه بـ؟',['التنفس','البناء الضوئي','الهضم'],1]],
+ 'دراسات':[['عاصمة مصر؟',['الإسكندرية','القاهرة','الجيزة'],1],['أطول نهر في العالم؟',['النيل','الأمازون','الفرات'],0],['قارة مصر هي؟',['آسيا','أوروبا','أفريقيا'],2]]
+};
+var qIndex=0;
+var qScore=0;
+var qSubject='';
+function startQuiz(){
+ qSubject=el('quizSubject').value;
+ if(!qSubject){alert('اختاري المادة الأول');return;}
+ qIndex=0;qScore=0;showQuestion();
+}
+function showQuestion(){
+ var box=el('quizBox');
+ box.style.display='block';
+ var qs=quizzes[qSubject];
+ if(qIndex>=qs.length){
+  box.innerHTML='خلصتي اختبار '+qSubject+'<br>نتيجتك: <b>'+qScore+' من '+qs.length+'</b>';
+  if(qScore===qs.length){points+=15;saveAll();showPoints();box.innerHTML+='<br>ممتازة! خدتي 15 نقطة';}
+  return;
+ }
+ var q=qs[qIndex];
+ var html='<b>سؤال '+(qIndex+1)+' من '+qs.length+':</b> '+q[0]+'<br>';
+ for(var i=0;i<q[1].length;i++){
+  html+='<button onclick="checkAnswer('+i+')">'+q[1][i]+'</button> ';
+ }
+ box.innerHTML=html;
+}
+function checkAnswer(i){
+ if(i===quizzes[qSubject][qIndex][2]){qScore++;}
+ qIndex++;showQuestion();
+}
+
+function showPoints(){
+ el('points').textContent=points;
+ el('level').textContent=points>=100?'بطلة':points>=50?'متقدمة':points>=20?'نشيطة':'مبتدئة';
+ el('bunnyText').textContent=points>=100?'واو! بقيتي بطلة وخدتي الشهادة':points>=50?'برافو عليكي، قربتي من الشهادة':points>=20?'شاطرة! كملي كده':'يلا نذاكر ونجمع نقاط مع بعض';
+ el('cert').style.display=points>=100?'block':'none';
+ el('certName').textContent=localStorage.getItem('student')||'آية منصور';
+ el('certGrade').textContent='الصف '+(localStorage.getItem('grade')||'');
+ el('certPoints').textContent='قد حصلت على '+points+' نقطة في المذاكرة والاجتهاد';
+ saveAll();renderDaily();
+}
+function saveStudent(){
+ var n=el('student').value.trim();
+ var g=el('grade').value;
+ if(!n||!g){alert('اكتبي الاسم واختاري الصف');return;}
+ localStorage.setItem('student',n);
+ localStorage.setItem('grade',g);
+ showStudent();showPoints();
+ alert('اتحفظ');
+}
+function showStudent(){
+ var n=localStorage.getItem('student');
+ var g=localStorage.getItem('grade');
+ if(n){el('hello').textContent='أهلا يا '+n+'، الصف '+g+'، جاهزة تذاكري؟';}
+ el('student').value=n||'';
+ el('grade').value=g||'';
+}
+function renderHw(){
+ if(homework.length){
+  var html='';
+  for(var i=0;i<homework.length;i++){
+   html+='<label class="'+(homework[i].done?'done':'')+'"><input type="checkbox" '+(homework[i].done?'checked':'')+' onchange="toggleHw('+i+')"> '+homework[i].text+'</label> ';
+   html+='<button onclick="editHw('+i+')" style="background:#f59e0b;padding:3px 8px">تعديل</button> ';
+   html+='<button onclick="delHw('+i+')" style="background:#dc2626;padding:3px 8px">حذف</button><br>';
+  }
+  el('hwList').innerHTML=html;
+ }else{
+  el('hwList').innerHTML='لسه مفيش واجبات';
+ }
+ saveAll();
+}
+function addHw(){
+ var t=el('hwInput').value.trim();
+ if(!t){alert('اكتبي الواجب الأول');return;}
+ homework.push({text:t,done:false});
+ el('hwInput').value='';
+ renderHw();
+}
+function editHw(i){
+ var t=prompt('عدلي الواجب:',homework[i].text);
+ if(t&&t.trim()){homework[i].text=t.trim();renderHw();}
+}
+function toggleHw(i){
+ homework[i].done=!homework[i].done;
+ if(homework[i].done){points+=5;dailyLog[todayKey()]=(dailyLog[todayKey()]||0)+1;showPoints();}
+ renderHw();
+}
+function delHw(i){
+ if(confirm('متأكدة عاوزه تحذفي الواجب ده؟')){homework.splice(i,1);renderHw();}
+}
+function renderDaily(){
+ var keys=Object.keys(dailyLog).sort().slice(-7);
+ if(keys.length){
+  var html='';
+  for(var i=0;i<keys.length;i++){html+=keys[i]+': أنجزتي '+dailyLog[keys[i]]+' مهمة<br>';}
+  el('daily').innerHTML=html;
+ }else{
+  el('daily').innerHTML='لسه مفيش إنجاز مسجل، ابدئي النهاردة';
+ }
+}
+function addDaily(){
+ dailyLog[todayKey()]=(dailyLog[todayKey()]||0)+1;
+ points+=10;showPoints();
+ alert('برافو، خدتي 10 نقاط');
+}
+function smartPlan(){
+ var box=el('smart');
+ box.style.display='block';
+ if(!subjects.length){box.innerHTML='ضيفي موادك ودرجاتك وتواريخ الامتحانات الأول، وأنا أعملك خطة.';return;}
+ var sorted=subjects.slice().sort(function(a,b){return a.score-b.score;});
+ var html='<b>خطتي ليكي النهاردة:</b><br>';
+ for(var i=0;i<sorted.length;i++){
+  var mins=sorted[i].score<50?120:sorted[i].score<65?90:sorted[i].score<85?60:30;
+  html+=(i+1)+'. ذاكري <b>'+sorted[i].s+'</b> لمدة '+mins+' دقيقة<br>';
+ }
+ html+='خدي راحة 10 دقايق بين كل مادة والتانية.';
+ box.innerHTML=html;
+}
+function checkExams(){
+ var html='';
+ for(var i=0;i<subjects.length;i++){
+  var d=Math.ceil((new Date(subjects[i].exam)-new Date())/86400000);
+  if(d>=0&&d<=3){html+='امتحان '+subjects[i].s+' فاضل عليه '+d+' يوم!<br>';}
+ }
+ el('alertBox').style.display=html?'block':'none';
+ el('alertBox').innerHTML=html?'إشعار امتحان قادم:<br>'+html:'';
+}
+function render(){
+ subjects.sort(function(a,b){return a.score-b.score;});
+ var html='';
+ for(var i=0;i<subjects.length;i++){
+  var left=Math.ceil((new Date(subjects[i].exam)-new Date())/86400000);
+  html+='<div><b>'+(i+1)+'. '+subjects[i].s+' ('+subjects[i].score+'%)</b>';
+  html+='<div class="bar"><div class="fill" style="width:'+subjects[i].score+'%;background:'+(subjects[i].score<65?'#dc2626':'#16a34a')+'"></div></div>';
+  html+='فاضل '+left+' يوم على الامتحان<br>';
+  html+='<label><input type="checkbox" onchange="doneStudy(this)"> خلصت مذاكرة النهاردة +10</label> ';
+  html+='<button onclick="delSubject('+i+')" style="background:#dc2626;padding:4px 9px">حذف</button></div><hr>';
+ }
+ el('list').innerHTML=html;
+ if(subjects.length){
+  var sum=0;
+  for(var j=0;j<subjects.length;j++){sum+=subjects[j].score;}
+  var avg=Math.round(sum/subjects.length);
+  el('average').textContent='متوسطك '+avg+'%';
+  var last=scoreHistory.slice(-8);
+  var chart='';
+  for(var k=0;k<last.length;k++){
+   chart+='<div><div class="col" style="height:'+last[k].score+'px;background:'+(last[k].score<65?'#dc2626':'#16a34a')+'">'+last[k].score+'%</div>'+last[k].s+'</div>';
+  }
+  el('chart').innerHTML=chart;
+  if(last.length>=2){
+   var diff=last[last.length-1].score-last[0].score;
+   el('trend').textContent=diff>0?'مستواكي بيتحسن، زاد '+diff+'%':diff<0?'الدرجة قلت '+Math.abs(diff)+'%، ركزي شوية':'مستواكي ثابت';
+  }else{
+   el('trend').textContent='ضيفي درجات تانية عشان تشوفي تطورك';
+  }
+  el('today').innerHTML='ذاكري <b>'+subjects[0].s+'</b> ساعتين، وراجعي '+(subjects[1]?subjects[1].s:'مادة تانية')+' نص ساعة.';
+  var days=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+  var week='';
+  for(var d=0;d<days.length;d++){week+=days[d]+': '+subjects[d%subjects.length].s+'<br>';}
+  el('week').innerHTML=week;
+ }
+ el('result').style.display=subjects.length?'block':'none';
+ saveAll();checkExams();
+}
+function addSubject(){
+ var s=el('subject').value.trim();
+ var score=parseInt(el('score').value);
+ var exam=el('exam').value;
+ if(!s||isNaN(score)||score<0||score>100||!exam){alert('املي كل الخانات صح');return;}
+ subjects.push({s:s,score:score,exam:exam});
+ scoreHistory.push({s:s,score:score,date:todayKey()});
+ render();
+}
+function delSubject(i){subjects.splice(i,1);render();}
+function clearAll(){subjects=[];render();}
+function doneStudy(box){
+ if(!box.checked){return;}
+ points+=10;
+ dailyLog[todayKey()]=(dailyLog[todayKey()]||0)+1;
+ showPoints();
+}
+var sec=1500;
+var timer=null;
+function showTimer(){
+ var m=Math.floor(sec/60);
+ var s=sec%60;
+ el('timer').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+}
+function startTimer(){
+ clearInterval(timer);
+ timer=setInterval(function(){
+  sec--;showTimer();
+  if(sec<=0){clearInterval(timer);alert('خلص وقت التركيز');}
+ },1000);
+}
+function resetTimer(){clearInterval(timer);sec=1500;showTimer();}
+
+if(localStorage.getItem('remindTime')){
+ el('remindTime').value=localStorage.getItem('remindTime');
+ el('remindMsg').textContent='الإشعار شغال الساعة '+localStorage.getItem('remindTime');
+}
+showStudent();
+showPoints();
+render();
+renderHw();
+</script>
+</body>
+</html>
